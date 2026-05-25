@@ -82,10 +82,16 @@ if ${BUILD_OSM2ODR} ; then
   log "Building OSM2ODR."
   if [ ! -d ${OSM2ODR_SOURCE_FOLDER} ] ; then
     cd ${CARLA_BUILD_FOLDER}
-    curl --retry 5 --retry-max-time 120 -L -o OSM2ODR.zip https://github.com/carla-simulator/sumo/archive/${CURRENT_OSM2ODR_COMMIT}.zip
-    unzip -qq OSM2ODR.zip
-    rm -f OSM2ODR.zip
-    mv sumo-${CURRENT_OSM2ODR_COMMIT} ${OSM2ODR_SOURCE_FOLDER}
+    if curl --retry 5 --retry-max-time 120 -L -o OSM2ODR.zip https://github.com/carla-simulator/sumo/archive/${CURRENT_OSM2ODR_COMMIT}.zip; then
+      unzip -qq OSM2ODR.zip
+      rm -f OSM2ODR.zip
+      mv sumo-${CURRENT_OSM2ODR_COMMIT} ${OSM2ODR_SOURCE_FOLDER}
+    else
+      rm -f OSM2ODR.zip
+      rm -Rf ${OSM2ODR_SOURCE_FOLDER}
+      git clone ${OSM2ODR_REPO} ${OSM2ODR_SOURCE_FOLDER}
+      git -C ${OSM2ODR_SOURCE_FOLDER} checkout ${CURRENT_OSM2ODR_COMMIT}
+    fi
   fi
 
   mkdir -p ${OSM2ODR_BUILD_FOLDER}

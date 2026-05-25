@@ -16,6 +16,7 @@
 #include <carla/sensor/data/Image.h>
 #include <carla/sensor/data/LaneInvasionEvent.h>
 #include <carla/sensor/data/LidarMeasurement.h>
+#include <carla/sensor/data/LivoxLidarMeasurement.h>
 #include <carla/sensor/data/SemanticLidarMeasurement.h>
 #include <carla/sensor/data/GnssMeasurement.h>
 #include <carla/sensor/data/RadarMeasurement.h>
@@ -65,6 +66,14 @@ namespace data {
 
   std::ostream &operator<<(std::ostream &out, const SemanticLidarMeasurement &meas) {
     out << "SemanticLidarMeasurement(frame=" << std::to_string(meas.GetFrame())
+        << ", timestamp=" << std::to_string(meas.GetTimestamp())
+        << ", number_of_points=" << std::to_string(meas.size())
+        << ')';
+    return out;
+  }
+
+  std::ostream &operator<<(std::ostream &out, const LivoxLidarMeasurement &meas) {
+    out << "LivoxLidarMeasurement(frame=" << std::to_string(meas.GetFrame())
         << ", timestamp=" << std::to_string(meas.GetTimestamp())
         << ", number_of_points=" << std::to_string(meas.size())
         << ')';
@@ -165,6 +174,18 @@ namespace data {
         << ", cos_inc_angle=" << std::to_string(det.cos_inc_angle)
         << ", object_idx=" << std::to_string(det.object_idx)
         << ", object_tag=" << std::to_string(det.object_tag)
+        << ')';
+    return out;
+  }
+
+  std::ostream &operator<<(std::ostream &out, const LivoxLidarDetection &det) {
+    out << "LivoxLidarDetection(x=" << std::to_string(det.x)
+        << ", y=" << std::to_string(det.y)
+        << ", z=" << std::to_string(det.z)
+        << ", intensity=" << std::to_string(det.intensity)
+        << ", tag=" << std::to_string(det.tag)
+        << ", line=" << std::to_string(det.line)
+        << ", timestamp=" << std::to_string(det.timestamp)
         << ')';
     return out;
   }
@@ -544,6 +565,23 @@ void export_sensor_data() {
     .def(self_ns::str(self_ns::self))
   ;
 
+  class_<csd::LivoxLidarMeasurement, bases<cs::SensorData>, boost::noncopyable, boost::shared_ptr<csd::LivoxLidarMeasurement>>("LivoxLidarMeasurement", no_init)
+    .add_property("horizontal_angle", &csd::LivoxLidarMeasurement::GetHorizontalAngle)
+    .add_property("channels", &csd::LivoxLidarMeasurement::GetChannelCount)
+    .add_property("raw_data", &GetRawDataAsBuffer<csd::LivoxLidarMeasurement>)
+    .def("get_point_count", &csd::LivoxLidarMeasurement::GetPointCount, (arg("channel")))
+    .def("save_to_disk", &SavePointCloudToDisk<csd::LivoxLidarMeasurement>, (arg("path")))
+    .def("__len__", &csd::LivoxLidarMeasurement::size)
+    .def("__iter__", iterator<csd::LivoxLidarMeasurement>())
+    .def("__getitem__", +[](const csd::LivoxLidarMeasurement &self, size_t pos) -> csd::LivoxLidarDetection {
+      return self.at(pos);
+    })
+    .def("__setitem__", +[](csd::LivoxLidarMeasurement &self, size_t pos, const csd::LivoxLidarDetection &detection) {
+      self.at(pos) = detection;
+    })
+    .def(self_ns::str(self_ns::self))
+  ;
+
   class_<csd::CollisionEvent, bases<cs::SensorData>, boost::noncopyable, boost::shared_ptr<csd::CollisionEvent>>("CollisionEvent", no_init)
     .add_property("actor", &csd::CollisionEvent::GetActor)
     .add_property("other_actor", &csd::CollisionEvent::GetOtherActor)
@@ -611,6 +649,17 @@ void export_sensor_data() {
     .def_readwrite("cos_inc_angle", &csd::SemanticLidarDetection::cos_inc_angle)
     .def_readwrite("object_idx", &csd::SemanticLidarDetection::object_idx)
     .def_readwrite("object_tag", &csd::SemanticLidarDetection::object_tag)
+    .def(self_ns::str(self_ns::self))
+  ;
+
+  class_<csd::LivoxLidarDetection>("LivoxLidarDetection")
+    .def_readwrite("x", &csd::LivoxLidarDetection::x)
+    .def_readwrite("y", &csd::LivoxLidarDetection::y)
+    .def_readwrite("z", &csd::LivoxLidarDetection::z)
+    .def_readwrite("intensity", &csd::LivoxLidarDetection::intensity)
+    .def_readwrite("tag", &csd::LivoxLidarDetection::tag)
+    .def_readwrite("line", &csd::LivoxLidarDetection::line)
+    .def_readwrite("timestamp", &csd::LivoxLidarDetection::timestamp)
     .def(self_ns::str(self_ns::self))
   ;
 

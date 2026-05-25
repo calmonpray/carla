@@ -63,9 +63,13 @@ set CARLA_STREETMAP_PLUGINS_PATH=%ROOT_PATH:/=\%Unreal\CarlaUE4\Plugins\StreetMa
 rem Build STREETMAP
 
 if  %GIT_PULL% == true (
-    if not exist "%CARLA_STREETMAP_PLUGINS_PATH%" git clone -b %STREETMAP_BRANCH% %STREETMAP_REPO% %CARLA_STREETMAP_PLUGINS_PATH%
+    if not exist "%CARLA_STREETMAP_PLUGINS_PATH%\\.git" (
+        if exist "%CARLA_STREETMAP_PLUGINS_PATH%" rmdir /s /q "%CARLA_STREETMAP_PLUGINS_PATH%"
+        git clone -b %STREETMAP_BRANCH% %STREETMAP_REPO% %CARLA_STREETMAP_PLUGINS_PATH%
+    )
     cd "%CARLA_STREETMAP_PLUGINS_PATH%"
-    git fetch
+    git rev-parse --verify --quiet %CURRENT_STREETMAP_COMMIT%^^{commit} >nul 2>nul
+    if errorlevel 1 git fetch
     git checkout %CURRENT_STREETMAP_COMMIT%
 )
 

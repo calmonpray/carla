@@ -82,11 +82,14 @@ fi
 if ${BUILD_STREETMAP} ; then
   log "Downloading STREETMAP plugin."
   if ${GIT_PULL} ; then
-    if [ ! -d ${CARLAUE4_STREETMAP_FOLDER} ] ; then
+    if ! git -C "${CARLAUE4_STREETMAP_FOLDER}" rev-parse --is-inside-work-tree >/dev/null 2>&1 ; then
+      rm -Rf "${CARLAUE4_STREETMAP_FOLDER}"
       git clone -b ${STREETMAP_BRANCH} ${STREETMAP_REPO} ${CARLAUE4_STREETMAP_FOLDER}
     fi
     cd ${CARLAUE4_STREETMAP_FOLDER}
-    git fetch
+    if ! git rev-parse --verify --quiet "${CURRENT_STREETMAP_COMMIT}^{commit}" >/dev/null ; then
+      git fetch
+    fi
     git checkout ${CURRENT_STREETMAP_COMMIT}
   fi
 fi
